@@ -13,6 +13,6 @@ test('4 mil salvamentos estragados: cada um é recusado ou abre um jogo são', (
 });
 test('códigos de bicho ao acaso são recusados, e os do jogo vão e voltam', () => {
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_ç<'; for (let i = 0; i < 20000; i++) { const s = Array.from({ length: r() * 30 | 0 }, () => A[r() * A.length | 0]).join(''), g = N.decodifica(s); if (g) assert.equal(N.codifica(g), s); }
-  for (const b of J.bichos) { const s = N.codifica(b.g); assert.ok(s.length <= 24); assert.equal(N.codifica(N.decodifica(s)), s); }
+  for (const b of J.bichos) { const s = N.codifica(b.g); assert.ok(s.length <= 64); assert.equal(N.codifica(N.decodifica(s)), s); }
 });
 test('o nome aceita acento e perde o que não é letra, número, espaço, hífen ou apóstrofo', () => { assert.equal(N.limpaNome('  Zé  <b>Ção</b>  '), 'Zé bÇãob'); assert.equal(N.limpaNome({}), ''); assert.ok(N.limpaNome('a'.repeat(50)).length <= 12); });

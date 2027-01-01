@@ -10,4 +10,7 @@ Escreva em português: código, comentários, commits e PRs.
 - **Limites:** sem custo, servidor, conta, chave, anúncio nem dependência na página. Nenhum dado pessoal além do que está nos Créditos.
 - **Apoie** só se abre de dentro dos Créditos. Nunca no fim da partida nem na tela inicial.
 - **Celular primeiro:** tela de 320 por 551 pontos é a principal. Nada passa da borda de 312 a 412 pontos, e andar e atacar funcionam com dois dedos ao mesmo tempo.
+- **Corpo que cresce:** cada camada nova dá um gomo, até três. Gomo dá lugar e cobra peso e curva: nenhum tamanho de corpo pode ganhar sempre.
+- **Cor é identidade** da espécie e da família. Nada na tela diz por cor quem é fácil ou perigoso: isso se lê no corpo, no tamanho e no jeito. Vencer um maior com a arma certa tem de funcionar e valer a pena.
+- **Peças:** `PECAS` só cresce no fim, porque a ordem é a dos salvamentos e dos links.
 - **Página montada:** `site/index.html` sai de `npm run monta`. Não edite à mão.
