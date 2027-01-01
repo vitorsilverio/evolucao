@@ -5,11 +5,11 @@ import { chromium } from 'playwright-core';
 const JOGO = new URL('../../site/index.html', import.meta.url).href; let nav;
 before(async () => { nav = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox', '--disable-gpu'] } : { channel: 'chrome' }); });
 after(() => nav?.close());
-async function abre(largura, altura) {
+async function abre(largura, altura, letra = '') {
   const c = await nav.newContext({ viewport: { width: largura, height: altura }, hasTouch: true, isMobile: true }), p = await c.newPage(), erros = []; p.on('pageerror', (e) => erros.push(e.message)); p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) erros.push('pediu ' + r.url()); });
   // o teste não avalia a pintura: desenhar por software numa máquina sem placa de vídeo atrasaria tudo
   await p.addInitScript(() => { const P = CanvasRenderingContext2D.prototype; for (const k of ['fill', 'stroke', 'drawImage', 'fillRect']) { const o = P[k]; P[k] = function (...a) { if (performance.now() < 400) return o.apply(this, a); }; } });
-  await p.goto(JOGO); await p.waitForFunction(() => window.__evolucao); return { c, p, erros };
+  await p.goto(JOGO); if (letra) await p.addStyleTag({ content: letra }); await p.waitForFunction(() => window.__evolucao); return { c, p, erros };
 }
 const estado = (p) => p.evaluate(() => { const J = __evolucao.J, e = J.eu; return { nome: J.nome, vx: e.vx / J.S, vy: e.vy / J.S, bote: e.bote > 0, ericado: e.ericado > 0, surto: e.surto > 0, pau: document.getElementById('pau').className }; });
 // nada passa da borda nem fica miúdo demais para o dedo
@@ -22,6 +22,10 @@ for (const [l, a] of [[312, 540], [320, 551], [360, 740], [412, 915], [551, 320]
   await p.evaluate(() => { const J = __evolucao.J; J.saco.fill(1); J.nivel = 9; monta(J, [[TIPO.presas, 0], [TIPO.espinho, 4], [TIPO.nadadeira, 2]]); J.eu.inv = 99; }); await p.waitForSelector('#atacar', { state: 'visible' }); await ve('jogo');
   await p.evaluate(() => __evolucao.abreMonta()); await ve('corpo'); await p.evaluate(() => __evolucao.abreOutros()); await ve('outros'); await p.evaluate(() => __evolucao.vai('joga')); await p.tap('#pausar'); await ve('pausa'); await p.tap('#sai'); await ve('bichos'); await p.evaluate(() => __evolucao.acaba()); await ve('fim');
   assert.deepEqual(ruins, []); assert.deepEqual(erros, []); await c.close();
+});
+
+test('com letra mais larga que a deste aparelho, créditos e apoio ainda cabem', async () => {
+  const { c, p } = await abre(312, 540, '.cheia{letter-spacing:.09em}'); await p.tap('#verCred'); const ruins = await confere(p); await p.tap('#apoiar'); ruins.push(...await confere(p)); assert.deepEqual(ruins, []); await c.close();
 });
 
 test('dois dedos: o joystick continua andando enquanto o outro dedo ataca, defende e corre', async () => {
