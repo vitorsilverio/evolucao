@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Evolução</title>
+<meta name="claude:search" content="Jogo de navegador de evolução no fundo do mar. Você cria um bicho, dá um nome a ele, come algas ou outros bichos, encaixa as partes que caem conforme a dieta e sobe por quatro camadas até a superfície. Os outros também evoluem. Mar escuro com criaturas coloridas, joystick e botões. Protótipo para celular, em português, com cinco lugares salvos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#062029;color-scheme:dark;overscroll-behavior:none}
+body{font:600 16px/1.35 ui-rounded,"Nunito","Varela Round",Roboto,system-ui,sans-serif;color:#fff8e2;position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+#jogo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-weight:800;line-height:1.1;color:#0f3540;background:#cfe9d9;border:0;border-radius:24px;min-height:50px;padding:0 18px;cursor:pointer;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.95)}button.forte{background:#ffcf4a;color:#3b2500}button.perigo{background:#e5483f;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #fff8e2;outline-offset:2px}
+#hud{position:absolute;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#topo{position:absolute;inset:0 0 auto;padding:8px 10px 18px;display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;background:linear-gradient(#04161fe6,#04161fb8 70%,#04161f00)}
+#linha1{display:flex;gap:8px;align-items:center;font-size:14px}#quem{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vida{display:flex;gap:3px}
+#vida i{--c:100%;width:13px;height:18px;clip-path:path("M6.500 0C8.700 4.500 13 7.500 13 11.700a6.500 6.300 0 0 1-13 0C0 7.500 4.300 4.500 6.500 0Z");background:linear-gradient(to top,#ff6f61 var(--c),#123a46 var(--c))}
+#linha2{display:grid;grid-template-columns:1fr;gap:2px}#trilho{height:9px;border-radius:5px;background:#0d323e;overflow:hidden}#barra{display:block;height:100%;background:#ffcf4a;border-radius:5px;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.redondo{width:44px;min-height:44px;padding:0;background:#0d3a47d9;border-radius:22px;display:grid;place-items:center}#pausar::before{content:"";width:13px;height:15px;border:solid #fff8e2;border-width:0 5px}
+#corpo{width:auto;padding:0 12px;color:#fff8e2;font-size:14px}#corpo.novo{background:#ffcf4a;color:#3b2500;animation:pulsa 1s infinite}@keyframes pulsa{50%{transform:scale(1.08)}}
+#linha3{grid-column:1/4;display:flex;gap:10px;align-items:center;font-size:13px}#dieta{position:relative;width:84px;height:8px;border-radius:4px;background:linear-gradient(90deg,#b9ec6a 30%,#ffcf4a 38% 62%,#ff8a73 70%)}#agulha{position:absolute;top:-3px;width:6px;height:14px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #04161f}
+#recado{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);text-align:center;background:#072b37e0;padding:8px 14px;border-radius:18px;pointer-events:none;text-wrap:balance;font-size:15px}#recado.aviso{background:#ffcf4a;color:#3b2500}#recado.perigo{background:#e5483f;color:#fff}
+#letreiro{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:34px;font-weight:900;opacity:0;pointer-events:none;text-shadow:0 2px 12px #04161f}#letreiro.passa{animation:passa 3.2s}@keyframes passa{15%,70%{opacity:1}0%{transform:translateY(14px)}}
+#pau{position:absolute;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #fff8e259;background:#0d3a4766;pointer-events:none}#pau.ativo{border-color:#fff8e2b3;background:#0d3a478c}#bola{position:absolute;inset:29px;border-radius:50%;background:#fff8e2b8}
+.acao{--q:0;position:absolute;border-radius:50%;padding:0;color:#fff8e2;background:#0d3a47d9;border:2px solid #fff8e273;display:grid;place-items:center;align-content:center;font-size:13px;gap:0;touch-action:none;overflow:hidden}
+.acao::after{content:"";position:absolute;inset:0;background:conic-gradient(#04161fb8 calc(var(--q)*1turn),transparent 0)}.acao canvas{width:34px;height:34px;display:block;pointer-events:none}.acao span{pointer-events:none}
+#atacar{right:12px;bottom:86px;width:74px;height:74px;border-color:#ff8a73}#correr{right:86px;bottom:16px;width:68px;height:68px;border-color:#ffcf4a}#defender{right:10px;bottom:12px;width:68px;height:68px;border-color:#b9ec6a}
+#correr i{width:28px;height:28px;background:#ffcf4a;clip-path:polygon(0 8%,48% 50%,0 92%,22% 50%,0 8%,40% 8%,88% 50%,40% 92%,62% 50%,40% 8%)}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}.tela p{margin:0;text-wrap:balance}h1,h2{margin:0;font-weight:900;line-height:1.05;text-wrap:balance}h2{font-size:24px}
+#capa{justify-content:space-between;background:linear-gradient(#04161fb8,#04161f00 40%,#04161f00 55%,#04161fe6);pointer-events:none}#capa button{pointer-events:auto;min-width:240px;font-size:18px}#capa div{display:grid;gap:10px;justify-items:center}#capa p{max-width:32ch}
+#nome{font-size:clamp(50px,17.5vw,104px);letter-spacing:-.02em;margin-top:3vh;white-space:nowrap;color:#dffbe9;text-shadow:0 3px 0 #062f3c}#nome span{display:inline-block;animation:nada 2.6s ease-in-out infinite}@keyframes nada{50%{transform:translateY(-.1em) rotate(-2deg)}}
+.cheia{background:#062b37f2;gap:9px;overflow-y:auto}.cheia>*{width:100%;max-width:380px}
+#lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}#lista li{display:flex;gap:6px}.vaga{flex:1;display:flex;align-items:center;gap:10px;text-align:left;min-height:66px;padding:4px 10px;background:#0f4453;color:#fff8e2;border-radius:18px}.vaga canvas{width:62px;height:54px;flex:none}.vaga b{display:block;font-size:17px}.vaga small{font-size:13px;font-weight:600;color:#bfe3dc}.vazia{background:none;border:2px dashed #3c7f8c;justify-content:center;color:#bfe3dc}
+.lixo{width:46px;padding:0;background:#0f4453;border-radius:18px;min-height:66px;display:grid;place-items:center}.lixo::before{content:"";width:15px;height:17px;background:#ff9d8c;clip-path:polygon(0 12%,30% 12%,35% 0,65% 0,70% 12%,100% 12%,100% 24%,90% 24%,84% 100%,16% 100%,10% 24%,0 24%)}
+#lista .certeza{align-items:center;min-height:66px;gap:8px}.certeza p{flex:1;font-size:15px}
+#berco{height:112px;display:block;background:radial-gradient(#135467,#0a3644);border-radius:20px}#nasce{gap:7px}#nasce label{display:flex;gap:8px;align-items:center;font-size:15px}#nomeBicho{flex:1;font:inherit;font-size:18px;font-weight:800;color:#fff8e2;background:#0f4453;border:2px solid #3c7f8c;border-radius:14px;height:44px;padding:0 12px;-webkit-user-select:text;user-select:text}
+.escolha{display:grid;grid-template-columns:52px repeat(3,1fr);gap:5px;align-items:center;font-size:14px;text-align:left}.escolha>div{display:contents}.escolha button{min-height:44px;border-radius:14px;padding:0 4px;font-size:14px;background:#0f4453;color:#fff8e2}.escolha .sim{background:#ffcf4a;color:#3b2500}
+.cores{grid-template-columns:40px repeat(7,1fr);gap:3px}.escolha .cor{border-radius:50%;width:33px;height:33px;min-height:33px;padding:0;justify-self:center}.escolha .cor.sim{outline:3px solid #fff8e2;outline-offset:2px}.escolha .pinta{background:#0f4453;color:#ffcf4a;font-size:18px}
+#efeito{min-height:40px;font-size:14px;color:#cfe9d9;display:grid;place-items:center}.dois{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+#monta{gap:6px}#conta{font-size:14px;color:#bfe3dc}#mesa{position:relative;height:232px;flex:none}#boneco{position:absolute;inset:0;width:100%;height:100%}.encaixe{position:absolute;width:50px;min-height:50px;height:50px;margin:-25px;padding:0;border-radius:50%;background:#0a3644b3;border:2px dashed #6fb3b8}.encaixe.cheio{border-style:solid;background:#0a3644e6}.encaixe canvas{width:40px;height:40px;display:block;margin:auto;pointer-events:none}.pisca{animation:pisca 1s infinite}@keyframes pisca{50%{box-shadow:0 0 0 5px #ffcf4a73}}
+#explica{min-height:42px;font-size:14px;display:grid;place-items:center}#fichas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:25px}#fichas li{font-size:13px;padding:3px 9px;border-radius:11px;background:#ff9d83;color:#431008}#fichas .bom{background:#c9ec78;color:#173d10}
+#tem{display:flex;gap:7px;overflow-x:auto;touch-action:pan-x;padding:3px;scrollbar-width:none;flex:none;min-height:88px;align-items:center}.parte{--f:#fff;flex:none;width:78px;min-height:82px;padding:4px 3px;border-radius:16px;background:#0f4453;color:#fff8e2;border:2px solid var(--f);font-size:13px;line-height:1.05;display:grid;justify-items:center;align-content:center;gap:2px}.parte canvas{width:42px;height:42px;pointer-events:none}.parte.sim{background:#ffcf4a;color:#3b2500}.parte.usada{opacity:.55}#tem p{margin:auto;font-size:14px}
+#fantasma{position:fixed;width:56px;height:56px;margin:-28px;z-index:9;pointer-events:none}
+.carta{justify-content:center;background:#04161f99}.carta>div{width:100%;max-width:350px;max-height:100%;overflow-y:auto;background:#e6f5e6;color:#0f3540;border-radius:26px;padding:18px;display:grid;gap:10px;justify-items:center}.carta button{width:100%}.carta button:not(.forte){background:#bcdccb}.carta h2{color:#0b4351}
+#par{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}#par figure{margin:0;background:#0f4a5a;border-radius:16px;padding:6px 4px 8px;color:#fff8e2;font-size:14px}#par canvas{width:100%;height:92px;display:block}#mudou{font-size:17px;font-weight:800}#porque,#marca{font-size:14px;color:#3d6470}.conto{display:grid;gap:7px;font-size:15px}
+#capa button.leve,.leve{background:none;color:#cfe9d9;min-height:44px;font-size:16px}#creditos,#apoio{text-align:left;gap:12px}#creditos h2,#apoio h2{font-size:28px}#lista2{margin:0;display:grid;gap:3px;font-size:16px}#lista2 dt{color:#ffdf8a;font-weight:800;margin-top:10px}#lista2 dd{margin:0;line-height:1.4;overflow-wrap:anywhere}#lista2 a{color:#9fe8dc}.aba{display:grid;place-items:center;min-height:50px;border-radius:24px;background:#cfe9d9;color:#0f3540;font-weight:800;text-decoration:none;text-align:center}#pix,#gh{display:grid;gap:10px}#pix h3,#gh h3{margin:6px 0 0;font-size:20px}#qrpix{width:min(100%,260px);margin:0 auto;border-radius:10px;image-rendering:pixelated;background:#fff;display:block}#pixe{width:100%;min-height:48px;padding:8px 12px;border-radius:14px;border:2px solid #3c7f8c;background:#0a3644;color:#fff8e2;font:inherit;-webkit-user-select:text;user-select:text}
+#fim{background:none;justify-content:flex-end}
+@media(orientation:landscape) and (max-height:520px){#nome{font-size:min(17vh,64px);margin:0}.carta>div{max-width:520px;padding:12px 18px;gap:7px}#par canvas{height:66px}#monta{display:grid;grid-template-columns:260px 1fr;grid-auto-rows:min-content;align-content:center;justify-content:center}#monta>*{max-width:none}#mesa{grid-row:1/7}#nasce{justify-content:flex-start}#letreiro{top:34%}}
+@media(prefers-reduced-motion:reduce){#nome span,.pisca,#corpo.novo{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="jogo" aria-label="O mar, com o seu bicho no meio"></canvas>
+<div id="hud" hidden>
+<div id="topo"><div id="linha2"><div id="linha1"><span id="vida" aria-label="Vida"><i></i><i></i><i></i></span><span id="quem"></span></div><div id="trilho"><b id="barra"></b></div></div><button id="corpo" class="redondo">Corpo</button><button id="pausar" class="redondo" aria-label="Pausar"></button><div id="linha3"><span id="tam"></span><span id="dieta" aria-hidden="true"><i id="agulha"></i></span><span id="dietaNome"></span></div></div>
+<div id="letreiro"></div><div id="pau" aria-hidden="true"><div id="bola"></div></div>
+<button id="atacar" class="acao" hidden><canvas></canvas><span>Ataque</span></button><button id="defender" class="acao" hidden><canvas></canvas><span>Defesa</span></button><button id="correr" class="acao"><i></i><span>Correr</span></button>
+</div>
+<div id="recado" role="status" hidden></div>
+<section id="capa" class="tela"><div><h1 id="nome" aria-label="Evolução"></h1></div><div><p>Crie um bicho no fundo do mar e veja até onde ele chega.</p><button id="seguir" class="forte" hidden></button><button id="novo"></button><button id="verCred" class="leve">Créditos</button></div></section>
+<section id="vagas" class="tela cheia" hidden><h2>Seus bichos</h2><ul id="lista"></ul><p id="avisoCofre" style="font-size:14px"></p><button id="voltaCapa">Voltar</button></section>
+<section id="nasce" class="tela cheia" hidden><canvas id="berco"></canvas><label>Nome <input id="nomeBicho" maxlength="12" autocomplete="off" spellcheck="false"></label><div class="escolha">Corpo<div id="op-forma"></div></div><div class="escolha">Olhos<div id="op-olhos"></div></div><div class="escolha">Nado<div id="op-nado"></div></div><div class="escolha cores">Cor<div id="op-cor"></div></div><p id="efeito"></p><div class="dois"><button id="sorteia">Sortear</button><button id="nascer" class="forte">Nascer</button></div><button id="desiste" style="background:none;color:#cfe9d9;min-height:44px">Voltar</button></section>
+<section id="monta" class="tela cheia" hidden><h2 id="titMonta"></h2><p id="conta"></p><div id="mesa"><canvas id="boneco"></canvas><div id="encaixes"></div></div><p id="explica"></p><ul id="fichas" aria-live="polite"></ul><div id="tem"></div><button id="pronto" class="forte">Pronto</button></section>
+<section id="creditos" class="tela cheia" hidden><h2>Créditos</h2><button id="apoiar">Apoie o jogo</button><dl id="lista2"><dt>Direção e produção</dt><dd>Vítor Silvério Rodrigues</dd><dt>Programação, pintura e simulações</dt><dd>Claude, da Anthropic</dd><dt>Esta versão</dt><dd>É uma versão inicial, com arte provisória.</dd><dt>Código</dt><dd><a href="https://github.com/vitorsilverio/evolucao" target="_blank" rel="noopener">github.com/vitorsilverio/evolucao</a>, sob a licença <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</dd></dl><button id="saiCred">Voltar</button></section>
+<section id="apoio" class="tela cheia" hidden><h2>Apoie o jogo</h2><p>O Evolução é de graça, com o mar inteiro aberto para todo mundo. Quem quiser ajudar pode mandar qualquer valor.</p><div id="pix"><h3>Pix</h3><p id="pixp"></p><button id="copiapix" class="forte">Copiar código Pix</button><canvas id="qrpix" role="img" aria-label="QR code do Pix, com o mesmo código do botão"></canvas><button id="copiachave">Copiar só a chave</button><input id="pixe" aria-label="Código para copiar" readonly hidden></div><div id="gh"><h3>GitHub Sponsors</h3><p>Para quem tem conta no GitHub. Abre fora do jogo.</p><a id="sponsors" class="aba" target="_blank" rel="noopener">Apoiar no GitHub</a></div><button id="saiApoio">Voltar</button></section>
+<canvas id="fantasma" hidden></canvas>
+<section id="outros" class="tela carta" hidden><div><h2>Os outros também mudaram</h2><div id="par"><figure><canvas id="foto0"></canvas>No começo</figure><figure><canvas id="foto1"></canvas><span id="agora"></span></figure></div><p id="mudou"></p><p id="porque"></p><button id="segue" class="forte">Continuar</button></div></section>
+<section id="pausa" class="tela carta" hidden><div><h2>Até aqui</h2><div id="ate" class="conto"></div><p id="porque2" style="font-size:14px">O jogo se guarda sozinho.</p><button id="volta" class="forte">Continuar</button><button id="sai">Meus bichos</button></div></section>
+<section id="fim" class="tela carta" hidden><div><h2 id="titFim"></h2><div id="historia" class="conto"></div><p id="marca"></p><button id="fica" class="forte">Continuar no mar</button><button id="outro">Meus bichos</button></div></section>
+<script>
+/*NUCLEO*/
+</script>
+<script>
+/*COFRE*/
+</script>
+<script>
+/*APOIO*/
+</script>
+<script>
+/*PINTURA*/
+</script>
+<script>
+/*TELA*/
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "evolucao",
+  "private": true,
+  "type": "module",
+  "description": "Jogo de navegador em que um bicho evolui do fundo do mar até a superfície",
+  "homepage": "https://evolucao.vitorsilverio.dev",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "monta": "node ferramentas/monta.mjs",
+    "test": "node --test testes/*.test.js",
+    "test:tela": "node --test testes/navegador/*.test.js",
+    "simula": "node testes/simula.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

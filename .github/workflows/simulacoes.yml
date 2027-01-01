@@ -1,0 +1,24 @@
+# Partidas inteiras, do fundo à superfície, para ver se o equilíbrio se mantém. Demora, então só roda à mão:
+# aba Actions, Simulações, Run workflow.
+name: Simulações
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        quem: [herbivoro, onivoro, carnivoro, herbivoro-fraco, onivoro-fraco, carnivoro-fraco, sem-raras, ao-acaso, sem-partes, tonto, parado]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node testes/simula.js ${{ matrix.quem }} 4
