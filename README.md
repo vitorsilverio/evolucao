@@ -4,13 +4,13 @@ Um jogo de navegador em que um bicho nasce no fundo do mar e evolui até alcanç
 
 **Jogar:** https://evolucao.vitorsilverio.dev
 
-Esta é uma versão inicial, com arte provisória e ainda sem som.
+Esta é uma versão inicial, com arte de papel recortado e ainda sem som.
 
 ## Como se joga
 
 - **Criar:** você escolhe a forma, os olhos, o jeito de nadar, a cor e o nome. Nenhuma escolha fecha caminho.
 - **Comer:** quem vive de algas ganha partes de defesa, como espinhos, casca e veneno. Quem caça ganha presas, garras e velocidade. Quem come de tudo fica no meio.
-- **Montar:** as partes se soltam dos outros bichos e se encaixam em cinco lugares do corpo. As raras vêm por sorte, e quem as carrega brilha em dourado.
+- **Montar:** as partes se soltam dos outros bichos e se encaixam em cinco lugares do corpo. Cada camada nova do mar dá um gomo, com mais um lugar, até oito. Peça repetida sobe de nível e muda de forma. As raras vêm por sorte, e quem as carrega brilha em dourado.
 - **Subir:** o mar tem quatro camadas, e cada uma pede um tamanho. Dá para ficar onde estiver bom ou voltar.
 - **Os outros também evoluem:** quem escapa deixa filhotes, e o mar muda conforme o que você come.
 - **Catástrofes:** são raras, sem hora marcada, e podem virar o jogo.
@@ -25,7 +25,8 @@ A página publicada é uma só, [`site/index.html`](site/index.html), sem depend
 
 - `nucleo.js`: as regras e a física, sem nada de tela. É o que os testes jogam.
 - `cofre.js`: o único lugar que salva e lê. São cinco bichos, guardados no aparelho de quem joga.
-- `pintura.js`: todo o desenho. Trocar a arte é trocar este arquivo.
+- `lagoa.js`: onde moram os que chegaram à superfície. `visita.js`: o bicho que viaja por link, só com números, e o texto que leva os bichos para outro aparelho.
+- `pintura.js`, `papel.css` e `letras/`: todo o desenho, em papel recortado.
 - `tela.js` e `modelo.html`: menus, joystick, botões e o relógio.
 - `apoio.js`: o código Pix e o QR code dos Créditos.
 
@@ -51,4 +52,4 @@ Cada merge no `main` publica o site no GitHub Pages.
 
 [PolyForm Noncommercial 1.0.0](LICENSE): você pode ver, jogar, modificar e compartilhar o código sem fins comerciais. Uso comercial só com autorização do autor.
 
-O jogo não leva fonte, imagem, som nem biblioteca de terceiros: a letra é a do aparelho, e tudo o que aparece é desenhado pelo código. O gerador de QR code veio do [Elementos](https://github.com/vitorsilverio/elementos), do mesmo autor. O `playwright-core`, usado só nos testes e fora da página, é da Microsoft, sob a licença Apache 2.0.
+O jogo não leva imagem, som nem biblioteca de terceiros: tudo o que aparece é desenhado pelo código. As letras são [Londrina Solid](https://github.com/marcelommp/Londrina-Typeface) e [Nunito](https://github.com/googlefonts/nunito), sob a SIL Open Font License 1.1, que está em `fontes/letras/`. O gerador de QR code veio do [Elementos](https://github.com/vitorsilverio/elementos), do mesmo autor. O `playwright-core`, usado só nos testes e fora da página, é da Microsoft, sob a licença Apache 2.0.
